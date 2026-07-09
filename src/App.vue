@@ -32,8 +32,8 @@ const showMobileFilters = ref(false)
       </div>
     </header>
 
-    <main class="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:grid-cols-[320px_1fr] lg:px-6">
-      <aside class="space-y-4">
+    <main class="mx-auto grid max-w-7xl gap-6 px-4 py-6 lg:h-[calc(100vh-81px)] lg:grid-cols-[320px_1fr] lg:overflow-hidden lg:px-6">
+      <aside class="space-y-4 lg:sticky lg:top-0 lg:h-full lg:overflow-y-auto lg:pr-1">
         <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <h2 class="mb-4 text-sm font-semibold text-slate-800">Search</h2>
           <SearchForm />
@@ -52,7 +52,7 @@ const showMobileFilters = ref(false)
         </div>
       </aside>
 
-      <section class="space-y-4">
+      <section class="space-y-4 lg:h-full lg:overflow-y-auto lg:pr-1">
         <DateWindowBar v-if="hasSearched" />
 
         <div v-if="hasSearched && offers.length > 0" class="lg:hidden">
