@@ -98,6 +98,35 @@ Each search increments a `searchGeneration` counter and aborts the previous in-f
 - Filter by airline
 - Persisted search history (last 10 searches)
 
+## System-Level Recommendation (Production Direction)
+
+For this assignment, I used a lightweight proxy to satisfy Duffel CORS/security constraints quickly. In production, I would move flight-search orchestration into a dedicated backend service so web and mobile clients consume a stable Journey Mentor API contract rather than supplier-specific APIs.
+
+Based on prior experience building travel products, this pattern improves long-term maintainability and delivery speed.
+
+### Why this direction
+
+- Unified API contract for web and mobile clients
+- Centralized secrets, rate limiting, and auditability
+- Better resiliency (retries, timeouts, fallback suppliers)
+- Easier business-rule layering (markup, policy, partner rules)
+- Cleaner frontend architecture with less supplier coupling
+
+### AI Enablement
+
+A backend orchestration layer also unlocks safe and scalable AI features:
+
+- Intent-to-search parsing from natural language
+- Personalized ranking and recommendation strategies
+- Fare/rule summarization and explanation
+- Proactive alternatives and price insights
+
+### Target architecture
+
+`Web/Mobile Clients -> Journey Mentor Search API -> Flight Orchestration Service -> Duffel (+ future suppliers)`
+
+This keeps clients thin, supports multi-supplier growth, and aligns engineering decisions with product scale.
+
 ## Deployment (Vercel)
 
 1. Push this repository to GitHub/GitLab.
@@ -129,7 +158,7 @@ api/
 ## Trade-offs & skipped items
 
 - **No airline logo images** — carrier names are shown prominently per Duffel's US regulation guidance; logos are optional and not required for the assignment.
-- **No pagination** — all offers from a single offer request are loaded and filtered client-side. Duffel's List Offers endpoint pagination was not needed for sandbox-scale result sets.
+- **Client-side batching instead of backend pagination** — results are rendered in batches with a "Show more" button to keep UX smooth. Duffel List Offers pagination can be added behind a backend service for larger datasets.
 - **Single adult passenger type** — passenger count is supported; all passengers are sent as `type: "adult"` which is sufficient for sandbox searches.
 
 ## License
