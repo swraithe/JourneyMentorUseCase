@@ -127,6 +127,15 @@ A backend orchestration layer also unlocks safe and scalable AI features:
 
 This keeps clients thin, supports multi-supplier growth, and aligns engineering decisions with product scale.
 
+### White-label and internal API alignment
+
+Given Journey Mentor's platform model, this frontend should integrate with internal backend endpoints (not supplier endpoints directly), with feature flags driving tenant-specific behavior.
+
+- **Shared codebase:** common booking/search flow with tenant-aware configuration
+- **Feature-flag boundaries:** toggle modules (filters, ancillaries, fare rules, policies) per customer
+- **Branding layer:** theme tokens (colors, typography, assets) injected per white-label tenant
+- **Stable client contract:** frontend remains decoupled from supplier-specific payload shapes
+
 ## Deployment (Vercel)
 
 1. Push this repository to GitHub/GitLab.
