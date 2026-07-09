@@ -1,0 +1,137 @@
+# Journey Mentor — Flight Search
+
+A Vue 3 flight search application built for the Journey Mentor frontend assignment. Search flights via the [Duffel sandbox API](https://duffel.com/docs), filter and sort results client-side, browse nearby departure dates, and persist your search across page reloads.
+
+**Live URL:** _Add your Vercel deployment URL here after deploying._
+
+## Prerequisites
+
+- Node.js 20+
+- A Duffel sandbox access token ([sign up free](https://app.duffel.com/join) → Developers → Access tokens). Sandbox tokens start with `duffel_test_`.
+
+## Local setup
+
+```bash
+cp .env.example .env
+# Edit .env and set DUFFEL_ACCESS_TOKEN=duffel_test_...
+
+npm install
+npm run dev
+```
+
+Open [http://localhost:5173](http://localhost:5173).
+
+### Recommended test search
+
+For reliable sandbox results, try:
+
+- **From:** London Heathrow (LHR)
+- **To:** New York JFK (JFK)
+- **Departure:** ~2 weeks from today
+- **Passengers:** 1
+- **Cabin:** Economy
+
+Duffel searches can take up to 20 seconds while airlines respond.
+
+## Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Vite dev server with API proxy |
+| `npm run build` | Type-check and build for production |
+| `npm run preview` | Preview production build locally |
+
+## CORS approach
+
+Duffel does not allow direct browser requests. This app never exposes the API token to the client:
+
+- **Development:** Vite's dev server proxies `/api/*` to `https://api.duffel.com`, injecting `Authorization`, `Duffel-Version`, and `Accept` headers from `.env` (server-side only).
+- **Production:** A Vercel serverless function at [`api/[...path].ts`](api/%5B...path%5D.ts) forwards the same requests using the `DUFFEL_ACCESS_TOKEN` environment variable.
+
+The frontend only calls same-origin `/api/...` endpoints.
+
+## Key decisions
+
+### TypeScript
+
+Used throughout. Duffel's offer/segment response shapes are deeply nested; TypeScript catches mapping errors at compile time and improves autocomplete when building filters, sorting, and detail views.
+
+### State management — Pinia + composables
+
+**Pinia** manages global state: search criteria, raw offers, filters, sort, loading/error status, and expanded offer ID. [`pinia-plugin-persistedstate`](https://github.com/prazdevs/pinia-plugin-persistedstate) persists criteria, results, filters, and sort to `localStorage` so a reload restores the current session.
+
+**Composables** handle derived logic that does not need persistence:
+
+- `useOfferFilters` — client-side stops, price, airline, and departure-time filtering
+- `useOfferSort` — price, duration, and departure-time sorting
+- `useDebouncedFn` — debounced airport autocomplete (300ms)
+
+Pinia was chosen over composables-only because the assignment requires cross-component state, persistence, and devtools-friendly debugging for async search flows.
+
+### Client-side filtering
+
+Filters and sorting run on the cached offer list without re-fetching. This keeps the UI responsive and avoids redundant Duffel API calls (each search can take 10–20s).
+
+### Race-condition handling
+
+Each search increments a `searchGeneration` counter and aborts the previous in-flight request via `AbortController`. Stale responses are discarded if a newer search was started.
+
+## Features
+
+### Core
+
+- Search form with validation (origin, destination, dates, passengers, cabin class)
+- Results list with airline, times, duration, stops, and price
+- Loading, empty, and error states
+- Sort by price and duration
+- Filter by stops and price range
+- Offer detail expansion (segments, layovers, fare/baggage info)
+- Date window shifting (±3 days) without re-entering the form
+- Persistence across page reload
+- Responsive layout (mobile stacked, desktop sidebar)
+
+### Bonus
+
+- Debounced origin/destination autocomplete (Duffel place suggestions)
+- Sort by departure time
+- Filter by departure time (morning / afternoon / evening)
+- Filter by airline
+- Persisted search history (last 10 searches)
+
+## Deployment (Vercel)
+
+1. Push this repository to GitHub/GitLab.
+2. Import the project in [Vercel](https://vercel.com).
+3. Add environment variable: `DUFFEL_ACCESS_TOKEN` = your sandbox token.
+4. Deploy. Vercel serves the SPA from `dist/` and API routes from `api/`.
+
+```bash
+# Optional: deploy from CLI
+npx vercel --prod
+```
+
+Do **not** commit `.env` or your token.
+
+## Project structure
+
+```
+src/
+├── api/           # Duffel client (calls /api proxy)
+├── components/    # Search, results, filters, history UI
+├── composables/   # Filters, sort, debounce
+├── stores/        # Pinia stores with persistence
+├── types/         # Duffel & app types
+└── utils/         # Duration, validation, formatting
+api/
+└── [...path].ts   # Vercel proxy to Duffel API
+```
+
+## Trade-offs & skipped items
+
+- **No airline logo images** — carrier names are shown prominently per Duffel's US regulation guidance; logos are optional and not required for the assignment.
+- **No pagination** — all offers from a single offer request are loaded and filtered client-side. Duffel's List Offers endpoint pagination was not needed for sandbox-scale result sets.
+- **Single adult passenger type** — passenger count is supported; all passengers are sent as `type: "adult"` which is sufficient for sandbox searches.
+
+## License
+
+Private — Journey Mentor technical assignment.
