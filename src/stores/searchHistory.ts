@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { buildCriteriaLabel } from '@/utils/searchLabel'
+import { cloneSearchCriteria } from '@/utils/clone'
+import { createId } from '@/utils/offer'
 import type { SearchCriteria, SearchHistoryEntry } from '@/types/duffel'
 
 const MAX_HISTORY = 10
@@ -19,8 +21,8 @@ export const useSearchHistoryStore = defineStore(
       }
 
       entries.value.unshift({
-        id: crypto.randomUUID(),
-        criteria: structuredClone(criteria),
+        id: createId(),
+        criteria: cloneSearchCriteria(criteria),
         timestamp: Date.now(),
         resultCount,
         label,

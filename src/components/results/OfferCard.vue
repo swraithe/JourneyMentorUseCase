@@ -23,7 +23,10 @@ const lastSegment = computed(() => {
 })
 
 const airlineName = computed(
-  () => firstSegment.value?.operating_carrier.name ?? props.offer.owner?.name ?? 'Airline',
+  () =>
+    firstSegment.value?.operating_carrier?.name ??
+    props.offer.owner?.name ??
+    'Airline',
 )
 </script>
 

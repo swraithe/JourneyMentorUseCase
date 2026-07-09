@@ -1,6 +1,7 @@
 const DURATION_REGEX = /PT(?:(\d+)H)?(?:(\d+)M)?/
 
-export function parseDurationToMinutes(isoDuration: string): number {
+export function parseDurationToMinutes(isoDuration: string | null | undefined): number {
+  if (!isoDuration) return 0
   const match = isoDuration.match(DURATION_REGEX)
   if (!match) return 0
 
@@ -9,7 +10,8 @@ export function parseDurationToMinutes(isoDuration: string): number {
   return hours * 60 + minutes
 }
 
-export function formatDuration(isoDuration: string): string {
+export function formatDuration(isoDuration: string | null | undefined): string {
+  if (!isoDuration) return '—'
   const totalMinutes = parseDurationToMinutes(isoDuration)
   const hours = Math.floor(totalMinutes / 60)
   const minutes = totalMinutes % 60

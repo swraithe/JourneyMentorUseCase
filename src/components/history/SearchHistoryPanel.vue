@@ -3,13 +3,14 @@ import { storeToRefs } from 'pinia'
 import { useFlightSearchStore } from '@/stores/flightSearch'
 import { useSearchHistoryStore } from '@/stores/searchHistory'
 import { formatDate } from '@/utils/format'
+import { cloneSearchCriteria } from '@/utils/clone'
 
 const searchStore = useFlightSearchStore()
 const historyStore = useSearchHistoryStore()
 const { entries } = storeToRefs(historyStore)
 
 async function restoreSearch(criteria: (typeof entries.value)[number]['criteria']) {
-  await searchStore.runSearch(structuredClone(criteria))
+  await searchStore.runSearch(cloneSearchCriteria(criteria))
 }
 </script>
 

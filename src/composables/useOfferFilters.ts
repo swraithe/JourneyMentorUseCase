@@ -4,11 +4,11 @@ import { getDepartureHour } from '@/utils/format'
 import { getOfferMaxConnections, matchesStopFilter } from '@/utils/stops'
 
 function getPrimaryAirline(offer: Offer): string {
-  return offer.slices[0]?.segments[0]?.operating_carrier.name ?? 'Unknown airline'
+  return offer.slices?.[0]?.segments?.[0]?.operating_carrier?.name ?? 'Unknown airline'
 }
 
 function getPrimaryDepartureAt(offer: Offer): string {
-  return offer.slices[0]?.segments[0]?.departing_at ?? ''
+  return offer.slices?.[0]?.segments?.[0]?.departing_at ?? ''
 }
 
 function matchesDepartureTimeBucket(hour: number, bucket: DepartureTimeBucket): boolean {
@@ -40,6 +40,7 @@ export function useOfferFilters(offers: Ref<Offer[]>, filters: Ref<OfferFilters>
 
   const filteredOffers = computed(() => {
     return offers.value.filter((offer) => {
+      if (!offer.slices?.length) return false
       if (!matchesStopFilter(offer, filters.value.stops)) return false
 
       const price = Number(offer.total_amount)

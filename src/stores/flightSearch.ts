@@ -13,6 +13,7 @@ import { addDays, daysBetween } from '@/utils/format'
 import type { ValidationErrors } from '@/utils/validation'
 import { hasValidationErrors, validateSearchCriteria } from '@/utils/validation'
 import { useSearchHistoryStore } from '@/stores/searchHistory'
+import { isRenderableOffer } from '@/utils/offer'
 
 function defaultCriteria(): SearchCriteria {
   const departureDate = addDays(new Date().toISOString().slice(0, 10), 14)
@@ -55,7 +56,9 @@ export const useFlightSearchStore = defineStore(
     const { filteredOffers, priceBounds, availableAirlines } = useOfferFilters(offers, filters)
     const { sortedOffers } = useOfferSort(filteredOffers, sortBy)
 
-    const displayOffers = computed(() => sortedOffers.value)
+    const displayOffers = computed(() =>
+      sortedOffers.value.filter((offer) => isRenderableOffer(offer)),
+    )
     const hasSearched = computed(() => status.value !== 'idle' || offers.value.length > 0)
     const isLoading = computed(() => status.value === 'loading')
     const isRoundTrip = computed(() => Boolean(criteria.value.returnDate))
@@ -109,8 +112,12 @@ export const useFlightSearchStore = defineStore(
         status.value = 'success'
         resetFiltersForOffers()
 
-        const historyStore = useSearchHistoryStore()
-        historyStore.addEntry(criteria.value, offers.value.length)
+        try {
+          const historyStore = useSearchHistoryStore()
+          historyStore.addEntry(criteria.value, offers.value.length)
+        } catch (historyError) {
+          console.warn('Failed to save search history:', historyError)
+        }
 
         return true
       } catch (error) {
@@ -125,6 +132,10 @@ export const useFlightSearchStore = defineStore(
         errorMessage.value =
           error instanceof Error ? error.message : 'Something went wrong while searching flights'
         return false
+      } finally {
+        if (generation === searchGeneration.value && status.value === 'loading') {
+          status.value = offers.value.length > 0 ? 'success' : 'idle'
+        }
       }
     }
 
@@ -176,7 +187,16 @@ export const useFlightSearchStore = defineStore(
   },
   {
     persist: {
-      pick: ['criteria', 'offers', 'filters', 'sortBy', 'expandedOfferId', 'status'],
+      pick: ['criteria', 'offers', 'filters', 'sortBy', 'expandedOfferId'],
+      afterHydrate(ctx) {
+        const store = ctx.store as unknown as {
+          offers: Offer[]
+          status: string
+          errorMessage: string | null
+        }
+        store.errorMessage = null
+        store.status = store.offers.length > 0 ? 'success' : 'idle'
+      },
     },
   },
 )

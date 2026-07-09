@@ -4,7 +4,7 @@ import { storeToRefs } from 'pinia'
 import SearchHistoryPanel from '@/components/history/SearchHistoryPanel.vue'
 import ResultsToolbar from '@/components/results/ResultsToolbar.vue'
 import DateWindowBar from '@/components/results/DateWindowBar.vue'
-import OfferCard from '@/components/results/OfferCard.vue'
+import OfferResultsList from '@/components/results/OfferResultsList.vue'
 import ResultsStates from '@/components/results/ResultsStates.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import { useFlightSearchStore } from '@/stores/flightSearch'
@@ -16,7 +16,6 @@ const {
   hasSearched,
   isLoading,
   errorMessage,
-  expandedOfferId,
 } = storeToRefs(store)
 
 const showMobileFilters = ref(false)
@@ -81,15 +80,9 @@ const showMobileFilters = ref(false)
           @retry="store.runSearch()"
         />
 
-        <div v-if="!isLoading && !errorMessage && displayOffers.length > 0" class="space-y-3">
-          <OfferCard
-            v-for="offer in displayOffers"
-            :key="offer.id"
-            :offer="offer"
-            :expanded="expandedOfferId === offer.id"
-            @toggle="store.toggleExpandedOffer(offer.id)"
-          />
-        </div>
+        <OfferResultsList
+          v-if="!isLoading && !errorMessage && displayOffers.length > 0"
+        />
 
         <div v-if="!hasSearched" class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
           <h2 class="text-lg font-semibold text-slate-800">Search for flights</h2>

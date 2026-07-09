@@ -39,7 +39,7 @@ function formatCondition(
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="text-sm font-semibold text-slate-900">
-            {{ segment.operating_carrier.name }}
+            {{ segment.operating_carrier?.name ?? 'Unknown airline' }}
             <span
               v-if="segment.marketing_carrier_flight_number"
               class="font-normal text-slate-500"

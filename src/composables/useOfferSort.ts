@@ -3,7 +3,7 @@ import type { Offer, SortOption } from '@/types/duffel'
 import { parseDurationToMinutes } from '@/utils/duration'
 
 function getDepartureTimestamp(offer: Offer): number {
-  const departingAt = offer.slices[0]?.segments[0]?.departing_at
+  const departingAt = offer.slices?.[0]?.segments?.[0]?.departing_at
   return departingAt ? new Date(departingAt).getTime() : 0
 }
 

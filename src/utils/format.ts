@@ -1,17 +1,24 @@
 export function formatCurrency(amount: string, currency: string): string {
   const value = Number(amount)
-  return new Intl.NumberFormat(undefined, {
-    style: 'currency',
-    currency,
-    maximumFractionDigits: 0,
-  }).format(value)
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: 'currency',
+      currency: currency || 'USD',
+      maximumFractionDigits: 0,
+    }).format(value)
+  } catch {
+    return `${currency || ''} ${value.toFixed(0)}`.trim()
+  }
 }
 
 export function formatTime(isoDateTime: string): string {
+  if (!isoDateTime) return '—'
+  const date = new Date(isoDateTime)
+  if (Number.isNaN(date.getTime())) return '—'
   return new Intl.DateTimeFormat(undefined, {
     hour: 'numeric',
     minute: '2-digit',
-  }).format(new Date(isoDateTime))
+  }).format(date)
 }
 
 export function formatDate(isoDate: string): string {

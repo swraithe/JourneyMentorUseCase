@@ -5,6 +5,7 @@ export function getMaxConnectionsForSlice(segmentCount: number): number {
 }
 
 export function getOfferMaxConnections(offer: Offer): number {
+  if (!offer.slices?.length) return 0
   return offer.slices.reduce(
     (max, slice) => Math.max(max, getMaxConnectionsForSlice(slice.segments.length)),
     0,
