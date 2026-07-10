@@ -165,8 +165,6 @@ src/
 api/
 ├── air/offer_requests.ts
 └── places/suggestions.ts
-lib/
-└── duffel-proxy.ts
 ```
 
 ## Trade-offs & skipped items
