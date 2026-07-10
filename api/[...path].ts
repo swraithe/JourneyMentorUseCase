@@ -2,6 +2,18 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
 
 const DUFFEL_BASE = 'https://api.duffel.com'
 
+function resolveUpstreamPath(req: VercelRequest): string {
+  const requestUrl = new URL(req.url ?? '/', 'http://localhost')
+  const fromUrl = requestUrl.pathname.replace(/^\/api\/?/, '')
+  if (fromUrl) return fromUrl
+
+  const pathParam = req.query.path
+  if (Array.isArray(pathParam)) return pathParam.join('/')
+  if (typeof pathParam === 'string') return pathParam
+
+  return ''
+}
+
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'OPTIONS') {
     res.status(204).end()
@@ -14,24 +26,20 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return
   }
 
-  const pathParam = req.query.path
-  const pathSegments = Array.isArray(pathParam)
-    ? pathParam
-    : pathParam
-      ? [pathParam]
-      : []
+  const upstreamPath = resolveUpstreamPath(req)
+  if (!upstreamPath) {
+    res.status(400).json({ error: 'Missing API path' })
+    return
+  }
 
-  const upstreamPath = pathSegments.join('/')
+  const requestUrl = new URL(req.url ?? '/', 'http://localhost')
   const url = new URL(`${DUFFEL_BASE}/${upstreamPath}`)
 
-  for (const [key, value] of Object.entries(req.query)) {
-    if (key === 'path') continue
-    if (typeof value === 'string') {
+  requestUrl.searchParams.forEach((value, key) => {
+    if (key !== 'path') {
       url.searchParams.set(key, value)
-    } else if (Array.isArray(value)) {
-      value.forEach((v) => url.searchParams.append(key, v))
     }
-  }
+  })
 
   const headers: Record<string, string> = {
     Authorization: `Bearer ${token}`,

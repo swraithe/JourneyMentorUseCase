@@ -43,5 +43,11 @@ export async function apiClient<T>(
     throw new ApiError(response.status, (payload as DuffelErrorResponse) ?? {})
   }
 
+  if (!payload) {
+    throw new ApiError(response.status, {
+      errors: [{ message: 'Invalid API response (expected JSON)' }],
+    })
+  }
+
   return payload as T
 }
