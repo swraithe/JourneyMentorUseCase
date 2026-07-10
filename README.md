@@ -46,7 +46,9 @@ Duffel searches can take up to 20 seconds while airlines respond.
 Duffel does not allow direct browser requests. This app never exposes the API token to the client:
 
 - **Development:** Vite's dev server proxies `/api/*` to `https://api.duffel.com`, injecting `Authorization`, `Duffel-Version`, and `Accept` headers from `.env` (server-side only).
-- **Production:** A Vercel serverless function at [`api/[...path].ts`](api/%5B...path%5D.ts) forwards the same requests using the `DUFFEL_ACCESS_TOKEN` environment variable.
+- **Production:** Explicit Vercel serverless routes proxy to Duffel using `DUFFEL_ACCESS_TOKEN`:
+  - [`api/places/suggestions.ts`](api/places/suggestions.ts)
+  - [`api/air/offer_requests.ts`](api/air/offer_requests.ts)
 
 The frontend only calls same-origin `/api/...` endpoints.
 
@@ -161,7 +163,10 @@ src/
 ├── types/         # Duffel & app types
 └── utils/         # Duration, validation, formatting
 api/
-└── [...path].ts   # Vercel proxy to Duffel API
+├── air/offer_requests.ts
+└── places/suggestions.ts
+lib/
+└── duffel-proxy.ts
 ```
 
 ## Trade-offs & skipped items
