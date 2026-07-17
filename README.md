@@ -2,7 +2,7 @@
 
 A Vue 3 flight search application built for the Journey Mentor frontend assignment. Search flights via the [Duffel sandbox API](https://duffel.com/docs), filter and sort results client-side, browse nearby departure dates, and persist your search across page reloads.
 
-**Live URL:** _Add your Vercel deployment URL here after deploying._
+**Live URL:** https://journey-mentor-use-case.vercel.app
 
 ## Prerequisites
 
